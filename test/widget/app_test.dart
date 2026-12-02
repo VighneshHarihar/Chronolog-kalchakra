@@ -19,6 +19,8 @@ void main() {
     repo = await ThreadRepository.open(path: '${dir.path}/k.db', factory: databaseFactoryFfi);
   });
   tearDown(() async {
+    // Let any reload still in flight finish before the database goes away.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     await repo.close();
     dir.deleteSync(recursive: true);
   });
@@ -38,11 +40,13 @@ void main() {
     return container;
   }
 
-  /// Real SQLite work happens outside the fake clock.
+  /// Real SQLite work happens outside the fake clock: give it several real-time cycles (slow CI machines included),
+  /// pumping frames in between so continuations scheduled in the test zone run too.
   Future<void> settle(WidgetTester tester, ProviderContainer c) async {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   testWidgets('a first start: stopped, then Start → pick an activity → it runs, then Stop', (tester) async {
