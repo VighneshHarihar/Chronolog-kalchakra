@@ -8,7 +8,9 @@ name: iOS · unsigned IPA (install with xtool)
 on:
   push:
     tags: ["v*"]
-    paths-ignore: ["**.md"]
+    # Also build whenever the native iOS code or dependencies change, so Swift (App Intents, bridge) is always compiled.
+    branches: ["**"]
+    paths: ["ios/**", "pubspec.yaml", "pubspec.lock", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 concurrency:
