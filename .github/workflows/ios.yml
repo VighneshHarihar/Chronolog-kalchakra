@@ -1,0 +1,60 @@
+name: iOS · unsigned IPA (install with xtool)
+
+# Flutter compiles iOS apps through Xcode, which only runs on macOS, so the IPA is built here on a GitHub macOS runner,
+# unsigned. Signing and installing happen on your machine (Linux, Windows or macOS) with xtool:
+#   xtool install Kalachakra-unsigned.ipa
+# See docs/IOS_XTOOL.md.
+
+on:
+  push:
+    tags: ["v*"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - name: Build (no code signing)
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - name: Package as an IPA
+        run: |
+          set -euo pipefail
+          rm -rf Payload && mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          # The App Intents metadata must be inside the bundle for Shortcuts and Siri to see the actions.
+          test -d Payload/Runner.app/Metadata.appintents && echo "App Intents metadata: present" || echo "::warning::No Metadata.appintents in the bundle"
+          zip -qry Kalachakra-unsigned.ipa Payload
+          ls -lh Kalachakra-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kalachakra-ios-unsigned
+          path: Kalachakra-unsigned.ipa
+          if-no-files-found: error
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Kalachakra-unsigned.ipa
