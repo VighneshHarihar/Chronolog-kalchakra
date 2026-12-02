@@ -12,12 +12,16 @@ import UserNotifications
 
 // MARK: - The database
 
-enum ThreadStoreError: Error, CustomLocalizedStringResourceConvertible {
+enum ThreadStoreError: Error {
   case unavailable
   case notFound
   case nothingRunning
   case nothingEarlier
+}
 
+// What Siri and Shortcuts say when an intent cannot be done (LocalizedStringResource is iOS 16+; the app targets 15).
+@available(iOS 16.0, *)
+extension ThreadStoreError: CustomLocalizedStringResourceConvertible {
   var localizedStringResource: LocalizedStringResource {
     switch self {
     case .unavailable: return "Open Kālacakra once to set up your thread."
