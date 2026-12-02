@@ -62,8 +62,12 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
       - run: flutter build apk --release --build-number=${{ github.run_number }}
-      - run: mv build/app/outputs/flutter-apk/app-release.apk Kalachakra-${{ github.ref_name == '' && 'dev' || github.ref_name }}.apk
+      - name: Name the APK (tag on releases, short commit otherwise)
         shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then name="$GITHUB_REF_NAME"; else name="dev-${GITHUB_SHA::7}"; fi
+          mv build/app/outputs/flutter-apk/app-release.apk "Kalachakra-$name.apk"
+          ls -lh Kalachakra-*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Kalachakra-android
