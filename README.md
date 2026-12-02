@@ -9,6 +9,13 @@ This is the native companion of the [Kālacakra PWA](https://github.com/Vighnesh
 It exists for the things a web app cannot do: alerts that fire with the app closed, notification buttons that switch
 activities, Siri and Shortcuts, and home-screen shortcuts.
 
+<p>
+<img src="docs/screens/1-now-light.png" width="200" alt="Now: the running activity with a live timer and its measure">
+<img src="docs/screens/2-switcher-light.png" width="200" alt="The switcher: recent activities first, then by sheath or focus">
+<img src="docs/screens/3-today-light.png" width="200" alt="Today: the day's thread as a timeline">
+<img src="docs/screens/4-past-dark.png" width="200" alt="Where the time went, in the dark theme">
+</p>
+
 ## Features (phase 1)
 
 | | Android | iOS |
